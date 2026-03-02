@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポイント管理</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Meiryo',sans-serif;background:#f3f4f6;min-height:100vh}
+.hd{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white;padding:20px 16px 60px}
+.hd-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hd h1{font-size:20px;font-weight:bold}
+.card{background:white;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.08);padding:16px}
+.cw{padding:0 16px;margin-top:-40px}
+.pb{font-size:38px;font-weight:bold;color:#2563eb}
+.ps{font-size:13px;color:#6b7280;margin-top:4px}
+.pi{width:56px;height:56px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}
+.tabs{display:flex;gap:4px;background:white;border-radius:12px;padding:4px;margin:12px 16px 0;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.tb{flex:1;padding:7px 2px;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;background:transparent;color:#6b7280}
+.tb.on{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white}
+.con{padding:12px 16px 80px}
+.st{font-weight:bold;color:#374151;margin-bottom:10px;font-size:14px}
+.btn{border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;width:100%}
+.btn:hover{opacity:0.85}
+.bb{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white}
+.bg{background:linear-gradient(135deg,#10b981,#059669);color:white}
+.bo{background:linear-gradient(135deg,#f59e0b,#d97706);color:white}
+.br{background:linear-gradient(135deg,#ef4444,#dc2626);color:white}
+.bgr{background:#e5e7eb;color:#374151}
+.sm{padding:5px 10px;font-size:12px;width:auto;border-radius:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#2563eb;color:white;padding:7px 8px;text-align:left}
+td{padding:7px 8px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:3px}
+.fg input,.fg select,.fg textarea{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:7px 10px;font-size:13px;outline:none;font-family:inherit}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#3b82f6}
+textarea{resize:none;height:76px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:flex-end;justify-content:center;z-index:100}
+.mo{background:white;border-radius:16px 16px 0 0;padding:20px;width:100%;max-width:460px;animation:su 0.3s ease}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mt{font-size:16px;font-weight:bold;margin-bottom:14px}
+.mb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.lw{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3b82f6,#1d4ed8);padding:16px}
+.lc{background:white;border-radius:16px;padding:28px 22px;width:100%;max-width:340px}
+.li{text-align:center;font-size:44px;margin-bottom:6px}
+.lt{text-align:center;font-size:20px;font-weight:bold;color:#1f2937}
+.ls{text-align:center;font-size:12px;color:#6b7280;margin-bottom:20px}
+.er{color:#ef4444;font-size:12px;margin-top:3px}
+.hn{background:#f9fafb;border-radius:8px;padding:9px;font-size:11px;color:#6b7280;margin-top:10px}
+.rr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f3f4f6}
+.rb{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;flex-shrink:0}
+.r1{background:#fbbf24;color:white}.r2{background:#9ca3af;color:white}.r3{background:#f97316;color:white}.rn{background:#e5e7eb;color:#6b7280}
+.ni{border-left:4px solid #3b82f6;padding-left:9px;margin-bottom:9px}
+.ci{background:#fdf2f8;border-radius:8px;padding:9px;margin-bottom:7px}
+.cm{font-size:11px;color:#9ca3af}
+.cx{font-size:13px;color:#374151;margin-top:3px}
+.ii{background:#fffbeb;border-radius:8px;padding:9px;margin-bottom:7px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2937;color:white;padding:9px 18px;border-radius:99px;font-size:13px;z-index:200;white-space:nowrap}
+.at{display:flex;overflow-x:auto;gap:4px;padding:8px 14px;background:white;border-bottom:1px solid #e5e7eb}
+.atb{flex-shrink:0;padding:5px 11px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:#6b7280}
+.atb.on{background:#2563eb;color:white}
+.fb{display:flex;justify-content:space-between;align-items:center}
+.m8{margin-top:8px}
+.aw{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 11px;font-size:13px;color:#92400e;margin-top:9px}
+.hl td{background:#eff6ff!important}
+.ba{font-size:11px;padding:2px 8px;border-radius:99px}
+.bad{background:#dbeafe;color:#1d4ed8}
+.bau{background:#d1fae5;color:#059669}
+.ban{background:#fee2e2;color:#dc2626}
+.bak{background:#d1fae5;color:#059669}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var AW=50;
+var S={
+  user:null,tab:"home",at:"dashboard",modal:null,toast:null,tt:null,
+  emps:[
+    {id:1,name:"山田 太郎",dept:"神戸西流通センター",role:"user",pw:"1234",total:320,month:50},
+    {id:2,name:"佐藤 花子",dept:"神戸西流通センター",role:"user",pw:"1234",total:450,month:30},
+    {id:3,name:"田中 次郎",dept:"大阪物流センター",role:"user",pw:"1234",total:120,month:20},
+    {id:4,name:"鈴木 一郎",dept:"大阪物流センター",role:"user",pw:"1234",total:280,month:40},
+    {id:5,name:"管理者",dept:"本社",role:"admin",pw:"admin",total:0,month:0}
+  ],
+  logs:[
+    {id:1,eid:1,date:"2025/04/01",cat:"プロジェクト完遂",pt:30,by:"管理者"},
+    {id:2,eid:1,date:"2025/03/25",cat:"チーム貢献",pt:20,by:"管理者"},
+    {id:3,eid:2,date:"2025/04/01",cat:"アイデア採用",pt:30,by:"管理者"},
+    {id:4,eid:3,date:"2025/03/20",cat:"サンキューカード",pt:10,by:"佐藤 花子"},
+    {id:5,eid:4,date:"2025/04/02",cat:"プロジェクト完遂",pt:40,by:"管理者"}
+  ],
+  cards:[
+    {id:1,from:2,to:1,msg:"いつも助けてくれてありがとう！",date:"2025/04/01"},
+    {id:2,from:4,to:3,msg:"先日のフォローに感謝します！",date:"2025/03/25"}
+  ],
+  ideas:[
+    {id:1,eid:1,body:"倉庫の動線を改善する提案です。",date:"2025/04/01",status:"未確認"},
+    {id:2,eid:3,body:"チェックリストのデジタル化を提案します。",date:"2025/03/25",status:"確認済"}
+  ],
+  cats:[
+    {id:1,name:"プロジェクト完遂",pt:30},
+    {id:2,name:"チーム貢献",pt:20},
+    {id:3,name:"アイデア採用",pt:30},
+    {id:4,name:"サンキューカード",pt:10},
+    {id:5,name:"皆勤賞",pt:50}
+  ],
+  news:[
+    {id:1,title:"今月の表彰対象者",body:"佐藤 花子さん（450pt）が今月のトップです！"},
+    {id:2,title:"ポイント交換受付中",body:"50pt以上の方は賞品交換が可能です。"}
+  ]
+};
+function td(){var d=new Date();return d.getFullYear()+"/"+(("0"+(d.getMonth()+1)).slice(-2))+"/"+(("0"+d.getDate()).slice(-2));}
+function toast(m){if(S.tt)clearTimeout(S.tt);S.toast=m;R();S.tt=setTimeout(function(){S.toast=null;R();},3000);}
+function R(){document.getElementById("app").innerHTML=S.user?(S.user.role==="admin"?rA():rE()):rL();bind();}
+function rT(){return S.toast?'<div class="toast">'+S.toast+'</div>':"";}
+function rL(){
+  return '<div class="lw"><div class="lc">'+
+  '<div class="li">🏆</div><div class="lt">ポイント管理</div><div class="ls">従業員ポイントシステム</div>'+
+  '<div class="fg"><label>社員ID</label><input id="lid" placeholder="例: 1"></div>'+
+  '<div class="fg"><label>パスワード</label><input id="lpw" type="password" placeholder="パスワード"><div id="lerr" class="er"></div></div>'+
+  '<button class="btn bb" id="lbtn">ログイン</button>'+
+  '<div class="hn">従業員: ID=1〜4 / PW=1234<br>管理者: ID=5 / PW=admin</div>'+
+  '</div></div>'+rT();
+}
+function rE(){
+  var u=S.user,rem=Math.max(0,AW-u.month);
+  var ml=S.logs.filter(function(l){return l.eid===u.id;});
+  var mc=S.cards.filter(function(c){return c.to===u.id;});
+  var sc=S.cards.filter(function(c){return c.from===u.id;});
+  var top=[].concat(S.emps).filter(function(e){return e.role==="user";}).sort(function(a,b){return b.total-a.total;}).slice(0,5);
+  var tabs=[["home","🏠 ホーム"],["history","📋 履歴"],["thanks","💌 サンキュー"],["award","🏅 表彰"]];
+  var c="";
+  if(S.tab==="home"){
+    c='<div class="g2"><button class="btn bg" id="btn-ty">💌 サンキューカード</button><button class="btn bo" id="btn-idea">💡 アイデア投稿</button></div>'+
+    '<div class="card m8"><div class="st">📢 お知らせ</div>'+S.news.map(function(n){return '<div class="ni"><div style="font-weight:600;font-size:13px">'+n.title+'</div><div style="font-size:12px;color:#6b7280">'+n.body+'</div></div>';}).join("")+'</div>'+
+    (mc.length?'<div class="card m8"><div class="st">💌 受け取ったサンキューカード</div>'+mc.map(function(x){var f=S.emps.find(function(e){return e.id===x.from;});return '<div class="ci"><div class="cm">'+x.date+' ／ '+(f?f.name:"")+'</div><div class="cx">"'+x.msg+'"</div></div>';}).join("")+'</div>':"");
+  }else if(S.tab==="history"){
+    c='<div class="card"><div class="st">📋 ポイント獲得履歴</div>'+(!ml.length?'<p style="color:#9ca3af;text-align:center;padding:14px">履歴がありません</p>':'<table><thead><tr><th>日付</th><th>項目</th><th>pt</th></tr></thead><tbody>'+ml.map(function(l){return '<tr><td>'+l.date+'</td><td>'+l.cat+'</td><td style="color:#2563eb;font-weight:bold">+'+l.pt+'</td></tr>';}).join("")+'</tbody></table>')+'</div>';
+  }else if(S.tab==="thanks"){
+    c='<button class="btn bg" id="btn-ty" style="margin-bottom:10px">💌 新しいサンキューカードを送る</button><div class="card"><div class="st">送信履歴</div>'+(!sc.length?'<p style="color:#9ca3af;text-align:center;padding:14px">送信履歴がありません</p>':sc.map(function(x){var t=S.emps.find(function(e){return e.id===x.to;});return '<div class="ci"><div class="cm">'+x.date+' → '+(t?t.name:"")+'</div><div class="cx">"'+x.msg+'"</div></div>';}).join(""))+'</div>';
+  }else if(S.tab==="award"){
+    c='<div class="card"><div class="st">🏅 今月の表彰ランキング</div>'+top.map(function(e,i){return '<div class="rr'+(e.id===u.id?" hl":"")+'"><div class="rb '+(i===0?"r1":i===1?"r2":i===2?"r3":"rn")+'">'+(i+1)+'</div><div style="flex:1"><div style="font-weight:600;font-size:13px">'+e.name+(e.id===u.id?' <span style="color:#3b82f6;font-size:11px">（あなた）</span>':'')+'</div><div style="font-size:11px;color:#9ca3af">'+e.dept+'</div></div><div style="color:#2563eb;font-weight:bold">'+e.total+'pt</div></div>';}).join("")+'</div>';
+  }
+  var mod="";
+  if(S.modal==="ty"){
+    var ot=S.emps.filter(function(e){return e.id!==u.id&&e.role==="user";});
+    mod='<div class="ov" id="ov"><div class="mo"><div class="mt">💌 サンキューカード送信</div><div class="fg"><label>対象者</label><select id="ty-to"><option value="">選択してください</option>'+ot.map(function(e){return '<option value="'+e.id+'">'+e.name+'</option>';}).join("")+'</select></div><div class="fg"><label>メッセージ</label><textarea id="ty-msg" placeholder="感謝のメッセージを入力..."></textarea></div><div class="mb"><button class="btn bgr" id="mc">キャンセル</button><button class="btn bg" id="ty-ok">送信</button></div></div></div>';
+  }else if(S.modal==="idea"){
+    mod='<div class="ov" id="ov"><div class="mo"><div class="mt">💡 アイデア投稿</div><div class="fg"><label>アイデア内容</label><textarea id="idea-body" placeholder="改善案やアイデアを入力..."></textarea></div><div class="mb"><button class="btn bgr" id="mc">キャンセル</button><button class="btn bo" id="idea-ok">投稿</button></div></div></div>';
+  }
+  return '<div><div class="hd"><div class="hd-top"><h1>ポイント管理</h1><button class="btn bgr sm" id="logout" style="width:auto">ログアウト</button></div><div style="font-size:12px;opacity:0.8">'+u.dept+'</div><div style="font-size:20px;font-weight:bold;margin-top:3px">'+u.name+'</div></div><div class="cw"><div class="card"><div class="fb"><div><div class="pb">'+u.total+'<span style="font-size:16px;margin-left:3px">pt</span></div><div class="ps">当月: '+u.month+'pt ／ 表彰まであと <span style="color:#f59e0b;font-weight:bold">'+rem+'pt</span></div></div><div class="pi">🏆</div></div>'+(rem===0?'<div class="aw">🎉 表彰ポイント達成！管理者に連絡してください</div>':'')+'</div></div><div class="tabs">'+tabs.map(function(t){return '<button class="tb'+(S.tab===t[0]?" on":"")+'" data-tab="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div><div class="con">'+c+'</div></div>'+mod+rT();
+}
+function rA(){
+  var u=S.user;
+  var ue=[].concat(S.emps).filter(function(e){return e.role==="user";}).sort(function(a,b){return b.total-a.total;});
+  var ats=[["dashboard","📊 ダッシュボード"],["grant","🎁 ポイント付与"],["users","👥 ユーザー管理"],["ideas","💡 アイデア"],["cats","⚙️ 項目管理"],["news","📢 お知らせ"]];
+  var c="";
+  if(S.at==="dashboard"){
+    c='<div class="card"><div class="st">従業員ポイント一覧</div><table><thead><tr><th>順位</th><th>氏名</th><th>当月</th><th>累計</th></tr></thead><tbody>'+ue.map(function(e,i){return '<tr><td><span class="rb '+(i===0?"r1":i===1?"r2":i===2?"r3":"rn")+'">'+(i+1)+'</span></td><td>'+e.name+'<br><span style="font-size:11px;color:#9ca3af">'+e.dept+'</span></td><td style="color:#059669;font-weight:bold">'+e.month+'pt</td><td style="color:#2563eb;font-weight:bold">'+e.total+'pt</td></tr>';}).join("")+'</tbody></table></div><div class="card m8"><div class="st">📋 最近の付与履歴</div><table><thead><tr><th>日付</th><th>対象者</th><th>項目</th><th>pt</th></tr></thead><tbody>'+[].concat(S.logs).reverse().slice(0,8).map(function(l){var e=S.emps.find(function(x){return x.id===l.eid;});return '<tr><td style="font-size:11px">'+l.date+'</td><td>'+(e?e.name:"")+'</td><td style="font-size:12px">'+l.cat+'</td><td style="color:#2563eb;font-weight:bold">+'+l.pt+'</td></tr>';}).join("")+'</tbody></table></div>';
+  }else if(S.at==="grant"){
+    c='<div class="card"><div class="st">🎁 ポイント付与</div><div class="fg"><label>対象者</label><select id="g-emp"><option value="">選択してください</option>'+ue.map(function(e){return '<option value="'+e.id+'">'+e.name+'（'+e.dept+'）</option>';}).join("")+'</select></div><div class="fg"><label>項目</label><select id="g-cat"><option value="">選択してください</option>'+S.cats.map(function(c){return '<option value="'+c.name+'">'+c.name+'（'+c.pt+'pt）</option>';}).join("")+'</select></div><div class="fg"><label>ポイント数</label><input id="g-pt" type="number" placeholder="例: 30" min="1"></div><button class="btn bb" id="g-btn">付与する</button></div>';
+  }else if(S.at==="users"){
+    c='<div class="card"><div class="st">👥 ユーザー一覧</div><table><thead><tr><th>ID</th><th>氏名</th><th>権限</th><th>操作</th></tr></thead><tbody>'+S.emps.map(function(e){return '<tr><td>'+e.id+'</td><td>'+e.name+'<br><span style="font-size:11px;color:#9ca3af">'+e.dept+'</span></td><td><span class="ba '+(e.role==="admin"?"bad":"bau")+'">'+(e.role==="admin"?"管理者":"従業員")+'</span></td><td>'+(e.id!==u.id?'<button class="btn br sm" data-du="'+e.id+'">削除</button>':'-')+'</td></tr>';}).join("")+'</tbody></table></div><div class="card m8"><div class="st">➕ ユーザー追加</div><div class="fg"><label>氏名</label><input id="u-name" placeholder="山田 太郎"></div><div class="fg"><label>所属</label><input id="u-dept" placeholder="神戸西流通センター"></div><div class="fg"><label>権限</label><select id="u-role"><option value="user">従業員</option><option value="admin">管理者</option></select></div><div class="fg"><label>パスワード</label><input id="u-pw" type="password" placeholder="パスワード"></div><button class="btn bb" id="u-add">追加する</button></div>';
+  }else if(S.at==="ideas"){
+    c='<div class="card"><div class="st">💡 アイデア一覧</div>'+(!S.ideas.length?'<p style="color:#9ca3af;text-align:center;padding:14px">投稿がありません</p>':S.ideas.map(function(x){var e=S.emps.find(function(e){return e.id===x.eid;});return '<div class="ii"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#9ca3af">'+x.date+' ／ '+(e?e.name:"")+'</span><span class="ba '+(x.status==="未確認"?"ban":"bak")+'">'+x.status+'</span></div><div style="font-size:13px;margin-bottom:7px">'+x.body+'</div>'+(x.status==="未確認"?'<button class="btn bb sm" data-ci="'+x.id+'">確認済にする</button>':'')+'</div>';}).join(""))+'</div>';
+  }else if(S.at==="cats"){
+    c='<div class="card"><div class="st">⚙️ ポイント項目管理</div><table><thead><tr><th>項目名</th><th>ポイント</th><th>操作</th></tr></thead><tbody>'+S.cats.map(function(x){return '<tr><td>'+x.name+'</td><td style="color:#2563eb;font-weight:bold">'+x.pt+'pt</td><td><button class="btn br sm" data-dc="'+x.id+'">削除</button></td></tr>';}).join("")+'</tbody></table><div style="display:grid;grid-template-columns:1fr 80px;gap:8px;margin-top:10px"><input id="c-name" placeholder="項目名"><input id="c-pt" type="number" placeholder="pt"></div><button class="btn bb" style="margin-top:8px" id="c-add">項目を追加</button></div>';
+  }else if(S.at==="news"){
+    c='<div class="card"><div class="st">📢 お知らせ一覧</div>'+S.news.map(function(n){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6"><div><div style="font-weight:600;font-size:13px">'+n.title+'</div><div style="font-size:12px;color:#6b7280">'+n.body+'</div></div><button class="btn br sm" data-dn="'+n.id+'">削除</button></div>';}).join("")+'</div><div class="card m8"><div class="st">➕ お知らせ追加</div><div class="fg"><label>タイトル</label><input id="n-title" placeholder="タイトル"></div><div class="fg"><label>内容</label><textarea id="n-body" placeholder="内容を入力..."></textarea></div><button class="btn bb" id="n-add">追加する</button></div>';
+  }
+  return '<div><div class="hd" style="padding-bottom:20px"><div class="hd-top"><h1>ポイント管理 — 管理者</h1><button class="btn bgr sm" id="logout" style="width:auto">ログアウト</button></div><div style="font-size:12px;opacity:0.8">'+u.name+'</div></div><div class="at">'+ats.map(function(t){return '<button class="atb'+(S.at===t[0]?" on":"")+'" data-at="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div><div class="con">'+c+'</div></div>'+rT();
+}
+function bind(){
+  var a=function(id,fn){var el=document.getElementById(id);if(el)el.addEventListener("click",fn);};
+  a("lbtn",function(){
+    var id=parseInt(document.getElementById("lid").value);
+    var pw=document.getElementById("lpw").value;
+    var emp=S.emps.find(function(e){return e.id===id&&e.pw===pw;});
+    if(emp){S.user=emp;S.tab="home";S.at="dashboard";R();}
+    else{document.getElementById("lerr").textContent="IDまたはパスワードが違います";}
+  });
+  a("logout",function(){S.user=null;R();});
+  a("btn-ty",function(){S.modal="ty";R();});
+  a("btn-idea",function(){S.modal="idea";R();});
+  a("mc",function(){S.modal=null;R();});
+  a("ov",function(e){if(e.target.id==="ov"){S.modal=null;R();}});
+  a("ty-ok",function(){
+    var to=parseInt(document.getElementById("ty-to").value);
+    var msg=document.getElementById("ty-msg").value.trim();
+    if(!to||!msg)return;
+    S.cards.push({id:Date.now(),from:S.user.id,to:to,msg:msg,date:td()});
+    S.modal=null;toast
+    ("✅ サンキューカードを送りました！");
+  });
+  a("idea-ok",function(){
+    var body=document.getElementById("idea-body").value.trim();
+    if(!body)return;
+    S.ideas.push({id:Date.now(),eid:S.user.id,body:body,date:td(),status:"未確認"});
+    S.modal=null;toast("💡 アイデアを投稿しました！");
+  });
+  a("g-btn",function(){
+    var eid=parseInt(document.getElementById("g-emp").value);
+    var cat=document.getElementById("g-cat").value;
+    var pt=parseInt(document.getElementById("g-pt").value);
+    if(!eid||!cat||!pt||pt<=0)return;
+    var emp=S.emps.find(function(e){return e.id===eid;});
+    if(!emp)return;
+    emp.total+=pt;emp.month+=pt;
+    S.logs.push({id:Date.now(),eid:eid,date:td(),cat:cat,pt:pt,by:S.user.name});
+    document.getElementById("g-emp").value="";
+    document.getElementById("g-cat").value="";
+    document.getElementById("g-pt").value="";
+    toast("✅ "+emp.name+" に "+pt+"pt 付与しました！");
+  });
+  a("u-add",function(){
+    var name=document.getElementById("u-name").value.trim();
+    var dept=document.getElementById("u-dept").value.trim();
+    var role=document.getElementById("u-role").value;
+    var pw=document.getElementById("u-pw").value.trim();
+    if(!name||!dept||!pw)return;
+    var newid=Math.max.apply(null,S.emps.map(function(e){return e.id;}))+1;
+    S.emps.push({id:newid,name:name,dept:dept,role:role,pw:pw,total:0,month:0});
+    toast("✅ "+name+" を追加しました！");R();
+  });
+  a("c-add",function(){
+    var name=document.getElementById("c-name").value.trim();
+    var pt=parseInt(document.getElementById("c-pt").value);
+    if(!name||!pt||pt<=0)return;
+    S.cats.push({id:Date.now(),name:name,pt:pt});
+    toast("✅ 項目を追加しました！");R();
+  });
+  a("n-add",function(){
+    var title=document.getElementById("n-title").value.trim();
+    var body=document.getElementById("n-body").value.trim();
+    if(!title||!body)return;
+    S.news.push({id:Date.now(),title:title,body:body});
+    toast("✅ お知らせを追加しました！");R();
+  });
+  document.querySelectorAll("[data-tab]").forEach(function(el){
+    el.addEventListener("click",function(){S.tab=el.dataset.tab;R();});
+  });
+  document.querySelectorAll("[data-at]").forEach(function(el){
+    el.addEventListener("click",function(){S.at=el.dataset.at;R();});
+  });
+  document.querySelectorAll("[data-du]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var id=parseInt(el.dataset.du);
+      if(!confirm("削除しますか？"))return;
+      S.emps=S.emps.filter(function(e){return e.id!==id;});
+      toast("🗑️ ユーザーを削除しました");R();
+    });
+  });
+  document.querySelectorAll("[data-dc]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var id=parseInt(el.dataset.dc);
+      S.cats=S.cats.filter(function(c){return c.id!==id;});
+      toast("🗑️ 項目を削除しました");R();
+    });
+  });
+  document.querySelectorAll("[data-dn]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var id=parseInt(el.dataset.dn);
+      S.news=S.news.filter(function(n){return n.id!==id;});
+      toast("🗑️ お知らせを削除しました");R();
+    });
+  });
+  document.querySelectorAll("[data-ci]").forEach(function(el){
+    el.addEventListener("click",function(){
+      var id=parseInt(el.dataset.ci);
+      S.ideas=S.ideas.map(function(x){return x.id===id?Object.assign({},x,{status:"確認済"}):x;});
+      toast("✅ 確認済にしました");R();
+    });
+  });
+}
+R();
+</script>
+</body>
+</html>
